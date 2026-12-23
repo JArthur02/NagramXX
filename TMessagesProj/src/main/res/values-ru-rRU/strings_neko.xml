@@ -206,7 +206,7 @@
     <string name="ExportStickers">Экспорт стикеров</string>
     <string name="ImportStickersX">Импорт стикеров</string>
     <string name="ImportStickersList">Импорт стикеров</string>
-    <string name="StickerSets">Наборы стикеров</string>
+    <string name="StickerSetsTitle">Наборы стикеров</string>
     <string name="InvalidStickersFile">Недопустимый файл стикеров:</string>
     <string name="ImportedProxies">Импортированные прокси:</string>
     <string name="DeleteAllServer">Удалить все</string>

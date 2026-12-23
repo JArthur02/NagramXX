@@ -1,5 +1,6 @@
 import java.nio.file.Paths
 import org.gradle.internal.os.OperatingSystem
+import tw.nekomimi.nekogram.KeepStringsTask
 
 plugins {
     id 'com.android.application'
@@ -256,6 +257,12 @@ androidComponents {
                     .replace('-staging', '')
             )
         }
+
+        // The settings look up their labels by name, which the resource shrinker does not see.
+        def keepStrings = tasks.register("generate${variant.name.capitalize()}KeepStrings", KeepStringsTask) {
+            strings.from(fileTree('src/main/res/values') { include 'strings_*.xml' })
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(keepStrings, { it.outputDir })
     }
 }
 

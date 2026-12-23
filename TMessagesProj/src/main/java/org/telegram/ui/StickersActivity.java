@@ -1318,7 +1318,7 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
         final AtomicReference<TextView> exportButton = new AtomicReference<>();
 
         builder.addCheckItems(new String[]{
-                getString(R.string.StickerSets),
+                getString(R.string.StickerSetsTitle),
                 getString(R.string.ArchivedStickers)
         }, (__) -> true, false, (index, text, cell, isChecked) -> {
             if (index == 0) {

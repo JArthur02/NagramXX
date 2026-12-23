@@ -70,6 +70,7 @@ jobs:
           export BUILD_TIMESTAMP=$(date +%s)
           echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
           ./gradlew TMessagesProj:assembleRelease
+          bash .github/scripts/check-apk-strings.sh TMessagesProj/build/outputs/apk/release/*-universal.apk
       - name: Upload arm64-v8a Artifact
         uses: actions/upload-artifact@v7
         with:

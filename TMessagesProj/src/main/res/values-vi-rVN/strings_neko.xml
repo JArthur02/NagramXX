@@ -205,7 +205,7 @@
     <string name="ExportStickers">Xuất nhãn dán</string>
     <string name="ImportStickersX">Thêm nhãn dán từ file</string>
     <string name="ImportStickersList">Thêm nhãn dán</string>
-    <string name="StickerSets">Bộ nhãn dán</string>
+    <string name="StickerSetsTitle">Bộ nhãn dán</string>
     <string name="InvalidStickersFile">File nhãn dán không hợp lệ </string>
     <string name="ImportedProxies">Thêm serve Proxy: </string>
     <string name="DeleteAllServer">Xoá tất cả server</string>
