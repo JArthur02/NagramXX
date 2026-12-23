@@ -9569,7 +9569,7 @@ public class MessagesStorage extends BaseController {
                 cursor = database.queryFinalized("SELECT * FROM contacts WHERE 1");
                 ArrayList<Long> uids = new ArrayList<>();
                 while (cursor.next()) {
-                    long userId = cursor.intValue(0);
+                    long userId = cursor.longValue(0);
                     TLRPC.TL_contact contact = new TLRPC.TL_contact();
                     contact.user_id = userId;
                     contact.mutual = cursor.intValue(1) == 1;
@@ -19606,7 +19606,7 @@ public class MessagesStorage extends BaseController {
                         username = name.substring(usernamePos + 3);
                     }
                     int found = 0;
-                    int uid = cursor.intValue(3);
+                    long uid = cursor.longValue(3);
                     for (String q : search) {
                         if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
                             found = 1;
@@ -19614,8 +19614,8 @@ public class MessagesStorage extends BaseController {
                             found = 2;
                         } else {
                             try {
-                                int qInt = Integer.parseInt(q);
-                                if (qInt == uid || q.length() > 3 && String.valueOf(uid).contains(q)) {
+                                long id = Long.parseLong(q);
+                                if (id == uid || q.length() > 3 && String.valueOf(uid).contains(q)) {
                                     found = 3;
                                 }
                             } catch (NumberFormatException ignored) {}
@@ -19658,15 +19658,15 @@ public class MessagesStorage extends BaseController {
                     if (name.equals(tName)) {
                         tName = null;
                     }
-                    int chatId = cursor.intValue(2);
+                    long chatId = cursor.longValue(2);
                     for (String q : search) {
                         int found = 0;
                         if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
                             found = 1;
                         } else {
                             try {
-                                int qInt = Integer.parseInt(q);
-                                if (qInt == chatId || q.length() > 3 && String.valueOf(chatId).contains(q)) {
+                                long id = Long.parseLong(q);
+                                if (id == chatId || q.length() > 3 && String.valueOf(chatId).contains(q)) {
                                     found = 2;
                                 }
                             } catch (NumberFormatException ignored) {}
@@ -19748,8 +19748,8 @@ public class MessagesStorage extends BaseController {
                             found = 2;
                         } else {
                             try {
-                                int qInt = Integer.parseInt(q);
-                                if (qInt == user_id || q.length() > 3 && String.valueOf(user_id).contains(q)) {
+                                long id = Long.parseLong(q);
+                                if (id == user_id || q.length() > 3 && String.valueOf(user_id).contains(q)) {
                                     found = 3;
                                 }
                             } catch (NumberFormatException ignored) {}
@@ -19865,8 +19865,8 @@ public class MessagesStorage extends BaseController {
                             found = 2;
                         } else {
                             try {
-                                int qInt = Integer.parseInt(q);
-                                if (qInt == uid || q.length() > 3 && String.valueOf(uid).contains(q)) {
+                                long id = Long.parseLong(q);
+                                if (id == uid || q.length() > 3 && String.valueOf(uid).contains(q)) {
                                     found = 3;
                                 }
                             } catch (NumberFormatException ignored) {}
