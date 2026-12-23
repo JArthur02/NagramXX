@@ -205,7 +205,8 @@ public class AppGlobalConfig {
     public final ConfigStringSet botAllowedSuffixes = ConfigStringSet.builder().name("bot_allowed_suffixes").defaultValue(Collections.singleton("bot")).build(registry);
 
     /** The built-in wallet: switched off by leaving the key out, so an absent key is the default. */
-    private final ConfigBoolean walletAvailableOnServer = ConfigBoolean.builder().name("wallet_available").defaultValue(BuildVars.DEBUG_VERSION).ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
+    // NagramXX: ignores the setting below. For warnings about losing money, which a hidden wallet must still show.
+    public final ConfigBoolean walletAvailableOnServer = ConfigBoolean.builder().name("wallet_available").defaultValue(BuildVars.DEBUG_VERSION).ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
     // NagramXX: every wallet entry point checks this flag; the wallet stays hidden unless enabled in Nagram settings.
     public final ConfigBoolean walletAvailable = new ConfigBoolean() {
         @Override

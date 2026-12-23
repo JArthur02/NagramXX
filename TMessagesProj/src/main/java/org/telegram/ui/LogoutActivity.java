@@ -203,7 +203,7 @@ public class LogoutActivity extends BaseFragment {
         GramWallet.ensureLocalWalletBalances(currentAccount, () -> {
             progressDialog.dismiss();
             long localGramBalance = 0L;
-            if (MessagesController.getInstance(currentAccount).config.walletAvailable.get()) {
+            if (MessagesController.getInstance(currentAccount).config.walletAvailableOnServer.get()) {
                 final GramWallet wallet = GramWallet.getInstance(currentAccount);
                 if (wallet.getBalance() > 0 && !wallet.isBackupEnabled() && !wallet.cantAccessWallet()) {
                     localGramBalance += wallet.getBalance();
