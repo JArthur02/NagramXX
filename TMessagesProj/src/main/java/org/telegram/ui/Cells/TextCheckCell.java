@@ -35,6 +35,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.AvatarSpan;
 import org.telegram.ui.Components.AnimationProperties;
 import org.telegram.ui.Components.CheckBoxSquare;
@@ -106,13 +107,13 @@ public class TextCheckCell extends FrameLayout {
         this.padding = padding;
 
         textView = new TextView(context);
-        textView.setTextColor(Theme.getColor(dialog ? Theme.key_dialogTextBlack : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
+        ThemeBind.textColor(textView, dialog ? Theme.key_dialogTextBlack : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         textView.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
         addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 70 : padding, 0, LocaleController.isRTL ? padding : 70, 0));
 
         valueTextView = new TextView(context);
-        valueTextView.setTextColor(Theme.getColor(dialog ? Theme.key_dialogIcon : Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider));
+        ThemeBind.textColor(valueTextView, dialog ? Theme.key_dialogIcon : Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider);
         valueTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         valueTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
         valueTextView.setLines(1);
@@ -178,8 +179,8 @@ public class TextCheckCell extends FrameLayout {
         }
         isMultiline = false;
         if (checkBox != null) {
-            checkBox.setVisibility(View.VISIBLE);
-            checkBox.setChecked(checked, attached);
+        checkBox.setVisibility(View.VISIBLE);
+        checkBox.setChecked(checked, attached);
         } else {
             checkBoxSquare.setVisibility(View.VISIBLE);
             checkBoxSquare.setChecked(checked,false);
@@ -212,7 +213,7 @@ public class TextCheckCell extends FrameLayout {
     }
 
     public void setColors(int key, int switchKey, int switchKeyChecked, int switchThumb, int switchThumbChecked) {
-        textView.setTextColor(Theme.getColor(key, resourcesProvider));
+        ThemeBind.textColor(textView, key, resourcesProvider);
         checkBox.setColors(switchKey, switchKeyChecked, switchThumb, switchThumbChecked);
         textView.setTag(key);
     }
@@ -237,6 +238,10 @@ public class TextCheckCell extends FrameLayout {
         super.setPressed(pressed);
     }
 
+    public TextView getValueTextView() { // [AI-ALWAYS]
+        return valueTextView;
+    }
+
     public void setTextAndValueAndCheck(String text, String value, boolean checked, boolean multiline, boolean divider) {
         setTextAndValueAndCheck(text, value, checked, multiline, divider, false);
     }
@@ -246,8 +251,8 @@ public class TextCheckCell extends FrameLayout {
         textView.setText(text);
         valueTextView.setText(value);
         if (checkBox != null) {
-            checkBox.setVisibility(View.VISIBLE);
-            checkBox.setChecked(checked, false);
+        checkBox.setVisibility(View.VISIBLE);
+        checkBox.setChecked(checked, false);
         } else {
             checkBoxSquare.setVisibility(View.VISIBLE);
             checkBoxSquare.setChecked(checked,false);
@@ -314,7 +319,7 @@ public class TextCheckCell extends FrameLayout {
         if (animators != null) {
             animators.add(ObjectAnimator.ofFloat(textView, View.ALPHA, value ? 1.0f : 0.5f));
             if (checkBox != null) {
-                animators.add(ObjectAnimator.ofFloat(checkBox, View.ALPHA, value ? 1.0f : 0.5f));
+            animators.add(ObjectAnimator.ofFloat(checkBox, View.ALPHA, value ? 1.0f : 0.5f));
             } else {
                 animators.add(ObjectAnimator.ofFloat(checkBoxSquare, "alpha", value ? 1.0f : 0.5f));
             }
@@ -332,7 +337,7 @@ public class TextCheckCell extends FrameLayout {
 
     public void setChecked(boolean checked) {
         if (checkBox != null) {
-            checkBox.setChecked(checked, true);
+        checkBox.setChecked(checked, true);
         } else {
             checkBoxSquare.setChecked(checked,true);
         }
@@ -363,7 +368,7 @@ public class TextCheckCell extends FrameLayout {
             animationPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         }
         if (checkBox != null) {
-            checkBox.setOverrideColor(checked ? 1 : 2);
+        checkBox.setOverrideColor(checked ? 1 : 2);
         }
         animatedColorBackground = color;
         animationPaint.setColor(animatedColorBackground);

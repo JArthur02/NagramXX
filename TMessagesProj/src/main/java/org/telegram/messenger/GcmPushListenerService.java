@@ -27,7 +27,7 @@ public class GcmPushListenerService extends FirebaseMessagingService {
         Map<String, String> data = message.getData();
         long time = message.getSentTime();
 
-        FileLog.d("FCM received data: " + data + " from: " + from);
+            FileLog.d("FCM received data: " + data + " from: " + from);
 
         PushListenerController.processRemoteMessage(PushListenerController.PUSH_TYPE_FIREBASE, data.get("p"), time);
     }

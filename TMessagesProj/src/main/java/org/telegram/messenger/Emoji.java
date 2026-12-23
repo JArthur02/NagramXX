@@ -162,12 +162,12 @@ public class Emoji {
                             emojiSize
                     );
                 } else {
-                    try {
-                        final EmojiPack emojiPack = EmojiPack.getInstance();
-                        bitmap = emojiPack.getEmoji(page, page2);
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
+                try {
+                    final EmojiPack emojiPack = EmojiPack.getInstance();
+                    bitmap = emojiPack.getEmoji(page, page2);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
                 }
                 if (bitmap != null) {
                     emojiBmp[page][page2] = bitmap;

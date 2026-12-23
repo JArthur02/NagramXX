@@ -306,8 +306,8 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
                 if (SharedConfig.autoLockIn == 1) {
                     AndroidUtilities.runOnUIThread(lockRunnable, 1000);
                 } else {
-                    AndroidUtilities.runOnUIThread(lockRunnable, (long) SharedConfig.autoLockIn * 1000 + 1000);
-                }
+                AndroidUtilities.runOnUIThread(lockRunnable, (long) SharedConfig.autoLockIn * 1000 + 1000);
+            }
             }
         } else {
             SharedConfig.lastPauseTime = 0;

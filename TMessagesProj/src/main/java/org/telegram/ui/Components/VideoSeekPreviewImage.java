@@ -122,71 +122,71 @@ public class VideoSeekPreviewImage extends View implements NotificationCenter.No
     }
 
     private void onStoryBoardsReceiverSet() {
-        if (webView == null && storyBoardMap == null) {
-            return;
-        }
-        int viewSize = dp(150);
-
-        if (webView != null) {
-            int imageCount = webView.getYoutubeStoryboardImageCount((int) lastPosition);
-            int rows = (int) Math.ceil(imageCount / 5f);
-            int columns = Math.min(imageCount, 5);
-
-            float bitmapWidth = storyBoardsReceiver.getBitmapWidth() / (float) columns;
-            float bitmapHeight = storyBoardsReceiver.getBitmapHeight() / (float) rows;
-
-            int imageIndex = Math.min(webView.getYoutubeStoryboardImageIndex((int) lastPosition), imageCount - 1);
-            int row = imageIndex / 5;
-            int column = imageIndex % 5;
-
-            ytImageX = (int) (column * bitmapWidth);
-            ytImageY = (int) (row * bitmapHeight);
-            ytImageWidth = (int) bitmapWidth;
-            ytImageHeight = (int) bitmapHeight;
-        } else {
-            StoryBoardFrame frame = null;
-            for (int i = 0; i < storyBoardMap.size(); ++i) {
-                final StoryBoardFrame f = storyBoardMap.get(i);
-                final double left = i == 0 ? 0 : f.pts;
-                final double right = i == storyBoardMap.size() - 1 ? 99999999 : storyBoardMap.get(i + 1).pts;
-                if (lastPosition >= left && lastPosition <= right) {
-                    frame = f;
-                    break;
+                if (webView == null && storyBoardMap == null) {
+                    return;
                 }
-            }
-            if (frame != null) {
-                ytImageX = frame.left;
-                ytImageY = frame.top;
-                ytImageWidth = storyBoardFrameWidth;
-                ytImageHeight = storyBoardFrameHeight;
+                int viewSize = dp(150);
+
+                if (webView != null) {
+                    int imageCount = webView.getYoutubeStoryboardImageCount((int) lastPosition);
+                    int rows = (int) Math.ceil(imageCount / 5f);
+                    int columns = Math.min(imageCount, 5);
+
+                    float bitmapWidth = storyBoardsReceiver.getBitmapWidth() / (float) columns;
+                    float bitmapHeight = storyBoardsReceiver.getBitmapHeight() / (float) rows;
+
+                    int imageIndex = Math.min(webView.getYoutubeStoryboardImageIndex((int) lastPosition), imageCount - 1);
+                    int row = imageIndex / 5;
+                    int column = imageIndex % 5;
+
+                    ytImageX = (int) (column * bitmapWidth);
+                    ytImageY = (int) (row * bitmapHeight);
+                    ytImageWidth = (int) bitmapWidth;
+                    ytImageHeight = (int) bitmapHeight;
+                } else {
+                    StoryBoardFrame frame = null;
+                    for (int i = 0; i < storyBoardMap.size(); ++i) {
+                        final StoryBoardFrame f = storyBoardMap.get(i);
+                        final double left = i == 0 ? 0 : f.pts;
+                        final double right = i == storyBoardMap.size() - 1 ? 99999999 : storyBoardMap.get(i + 1).pts;
+                        if (lastPosition >= left && lastPosition <= right) {
+                            frame = f;
+                            break;
+                        }
+                    }
+                    if (frame != null) {
+                        ytImageX = frame.left;
+                        ytImageY = frame.top;
+                        ytImageWidth = storyBoardFrameWidth;
+                        ytImageHeight = storyBoardFrameHeight;
             } else {
                 return;
             }
-        }
+                }
 
-        drawStoryBoard = true;
-        float aspect = (float) ytImageWidth / ytImageHeight;
-        int viewWidth;
-        int viewHeight;
-        if (aspect > 1.0f) {
-            viewWidth = viewSize;
-            viewHeight = (int) (viewSize / aspect);
-        } else {
-            viewHeight = viewSize;
-            viewWidth = (int) (viewSize * aspect);
-        }
-        ViewGroup.LayoutParams layoutParams = getLayoutParams();
+                drawStoryBoard = true;
+                float aspect = (float) ytImageWidth / ytImageHeight;
+                int viewWidth;
+                int viewHeight;
+                if (aspect > 1.0f) {
+                    viewWidth = viewSize;
+                    viewHeight = (int) (viewSize / aspect);
+                } else {
+                    viewHeight = viewSize;
+                    viewWidth = (int) (viewSize * aspect);
+                }
+                ViewGroup.LayoutParams layoutParams = getLayoutParams();
         if (layoutParams == null) {
             layoutParams = new ViewGroup.LayoutParams(viewWidth, viewHeight);
             setLayoutParams(layoutParams);
         }
-        if (getVisibility() != VISIBLE || layoutParams.width != viewWidth || layoutParams.height != viewHeight) {
-            layoutParams.width = viewWidth;
-            layoutParams.height = viewHeight;
-            setVisibility(VISIBLE);
-            requestLayout();
-        }
-    }
+                if (getVisibility() != VISIBLE || layoutParams.width != viewWidth || layoutParams.height != viewHeight) {
+                    layoutParams.width = viewWidth;
+                    layoutParams.height = viewHeight;
+                    setVisibility(VISIBLE);
+                    requestLayout();
+                }
+            }
 
     @Override
     protected void onAttachedToWindow() {
@@ -434,8 +434,8 @@ public class VideoSeekPreviewImage extends View implements NotificationCenter.No
             NotificationCenter.getInstance(listeningCurrentAccount).removeObserver(this, NotificationCenter.fileLoaded);
             NotificationCenter.getInstance(listeningCurrentAccount).removeObserver(this, NotificationCenter.fileLoadFailed);
         } else {
-            NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.fileLoaded);
-            NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.fileLoadFailed);
+            NotificationCenter.getInstance(account).addWeakObserver(this, NotificationCenter.fileLoaded);
+            NotificationCenter.getInstance(account).addWeakObserver(this, NotificationCenter.fileLoadFailed);
         }
         listeningCurrentAccount = account;
     }

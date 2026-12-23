@@ -52,54 +52,54 @@ public class PushListenerController {
         if (isPushTypeDisabled(pushType)) {
             return;
         }
-        ConnectionsManager.setRegId(token, pushType, SharedConfig.pushStringStatus);
-        if (token == null) {
-            return;
-        }
-        boolean sendStat = false;
-        if (SharedConfig.pushStringGetTimeStart != 0 && SharedConfig.pushStringGetTimeEnd != 0 && (!SharedConfig.pushStatSent || !TextUtils.equals(SharedConfig.pushString, token))) {
-            sendStat = true;
-            SharedConfig.pushStatSent = false;
-        }
-        SharedConfig.pushString = token;
-        SharedConfig.pushType = pushType;
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            UserConfig userConfig = UserConfig.getInstance(a);
-            userConfig.registeredForPush = false;
-            userConfig.saveConfig(false);
-            if (userConfig.getClientUserId() != 0) {
-                final int currentAccount = a;
-                if (sendStat) {
-                    String tag = pushType == PUSH_TYPE_FIREBASE ? "fcm" : (pushType == PUSH_TYPE_HUAWEI ? "hcm" : "up");
-                    TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-                    TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-                    event.time = SharedConfig.pushStringGetTimeStart;
-                    event.type = tag + "_token_request";
-                    event.peer = 0;
-                    event.data = new TLRPC.TL_jsonNull();
-                    req.events.add(event);
-
-                    event = new TLRPC.TL_inputAppEvent();
-                    event.time = SharedConfig.pushStringGetTimeEnd;
-                    event.type = tag + "_token_response";
-                    event.peer = SharedConfig.pushStringGetTimeEnd - SharedConfig.pushStringGetTimeStart;
-                    event.data = new TLRPC.TL_jsonNull();
-                    req.events.add(event);
-
-                    sendStat = false;
-                    SharedConfig.pushStatSent = true;
-                    SharedConfig.saveConfig();
-                    ConnectionsManager.getInstance(currentAccount).sendRequest(req, null);
-                }
-                AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(currentAccount).registerForPush(pushType, token));
+            ConnectionsManager.setRegId(token, pushType, SharedConfig.pushStringStatus);
+            if (token == null) {
+                return;
             }
-        }
+            boolean sendStat = false;
+            if (SharedConfig.pushStringGetTimeStart != 0 && SharedConfig.pushStringGetTimeEnd != 0 && (!SharedConfig.pushStatSent || !TextUtils.equals(SharedConfig.pushString, token))) {
+                sendStat = true;
+                SharedConfig.pushStatSent = false;
+            }
+            SharedConfig.pushString = token;
+            SharedConfig.pushType = pushType;
+            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                UserConfig userConfig = UserConfig.getInstance(a);
+                userConfig.registeredForPush = false;
+                userConfig.saveConfig(false);
+                if (userConfig.getClientUserId() != 0) {
+                    final int currentAccount = a;
+                    if (sendStat) {
+                    String tag = pushType == PUSH_TYPE_FIREBASE ? "fcm" : (pushType == PUSH_TYPE_HUAWEI ? "hcm" : "up");
+                        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
+                        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
+                        event.time = SharedConfig.pushStringGetTimeStart;
+                        event.type = tag + "_token_request";
+                        event.peer = 0;
+                        event.data = new TLRPC.TL_jsonNull();
+                        req.events.add(event);
+
+                        event = new TLRPC.TL_inputAppEvent();
+                        event.time = SharedConfig.pushStringGetTimeEnd;
+                        event.type = tag + "_token_response";
+                        event.peer = SharedConfig.pushStringGetTimeEnd - SharedConfig.pushStringGetTimeStart;
+                        event.data = new TLRPC.TL_jsonNull();
+                        req.events.add(event);
+
+                        sendStat = false;
+                        SharedConfig.pushStatSent = true;
+                        SharedConfig.saveConfig();
+                        ConnectionsManager.getInstance(currentAccount).sendRequest(req, null);
+                    }
+                    AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(currentAccount).registerForPush(pushType, token));
+                }
+            }
     }
 
     public static void processRemoteMessage(@PushType int pushType, String data, long time) {
         String tag = pushType == PUSH_TYPE_FIREBASE ? "FCM" : (pushType == PUSH_TYPE_HUAWEI ? "HCM" : "UP");
         CountDownLatch countDownLatch = new CountDownLatch(1);
-        FileLog.d(tag + " PRE START PROCESSING");
+            FileLog.d(tag + " PRE START PROCESSING");
         long receiveTime = SystemClock.elapsedRealtime();
         AndroidUtilities.runOnUIThread(() -> {
             if (BuildVars.LOGS_ENABLED) {
@@ -1823,16 +1823,16 @@ public class PushListenerController {
             case 3: {
                 instance = new GooglePushListenerServiceProvider();
                 break;
-            }
+                }
             case 2: {
                 instance = new UnifiedPushListenerServiceProvider();
                 break;
-            }
+                }
             default: {
                 instance = new DummyPushProvider();
                 break;
             }
-        }
+                                    }
         return instance;
     }
 
@@ -1844,8 +1844,8 @@ public class PushListenerController {
     public static void sendWebPushRegistrationToServer(String token, String simplePushToken) {
         Utilities.stageQueue.postRunnable(() -> {
             if (isPushTypeDisabled(PUSH_TYPE_WEB)) {
-                return;
-            }
+                                    return;
+                                }
             NaConfig.INSTANCE.getPushServiceTypeUnifiedSimple().setConfigString(simplePushToken);
             sendRegistrationToServerInternal(PUSH_TYPE_WEB, token);
         });
@@ -1855,8 +1855,8 @@ public class PushListenerController {
         Utilities.stageQueue.postRunnable(() -> {
             if (!TextUtils.isEmpty(SharedConfig.pushString)) {
                 sendRegistrationToServerInternal(SharedConfig.pushType, SharedConfig.pushString);
-            }
-        });
+                                }
+                            });
     }
 
     public static void reconcilePushRegistration() {
@@ -1873,15 +1873,15 @@ public class PushListenerController {
             }
             if (serviceType != 2) {
                 UnifiedPush.unregister(ApplicationLoader.applicationContext, "default");
-            }
-        });
-    }
+                }
+            });
+        }
 
     public static void unregisterSimplePush() {
         String token = NaConfig.getPreferences().getString(NaConfig.INSTANCE.getPushServiceTypeUnifiedSimple().getKey(), "");
         NaConfig.INSTANCE.getPushServiceTypeUnifiedSimple().setConfigString("");
         unregisterPush(PUSH_TYPE_SIMPLE, token);
-    }
+                }
 
     public static void unregisterWebPush() {
         Utilities.stageQueue.postRunnable(() -> {

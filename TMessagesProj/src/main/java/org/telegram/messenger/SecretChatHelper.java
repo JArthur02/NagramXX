@@ -257,9 +257,9 @@ public class SecretChatHelper extends BaseController {
         if (newChat instanceof TLRPC.TL_encryptedChatDiscarded && newChat.history_deleted) {
             // don't delete encrypted chat dialog if save deleted messages is enabled
             if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                AndroidUtilities.runOnUIThread(() -> getMessagesController().deleteDialog(dialog_id, 0));
-            }
+            AndroidUtilities.runOnUIThread(() -> getMessagesController().deleteDialog(dialog_id, 0));
         }
+    }
     }
 
     public void sendMessagesDeleteMessage(TLRPC.EncryptedChat encryptedChat, ArrayList<Long> random_ids, TLRPC.Message resendMessage) {
@@ -1154,7 +1154,7 @@ public class SecretChatHelper extends BaseController {
                         getMessagesStorage().getStorageQueue().postRunnable(() -> {
                             saveAllMessagesFromEncryptedChat(did);
                             AndroidUtilities.runOnUIThread(() -> performFlushEncryptedHistory(did));
-                        });
+                    });
                     } else {
                         AndroidUtilities.runOnUIThread(() -> performFlushEncryptedHistory(did));
                     }

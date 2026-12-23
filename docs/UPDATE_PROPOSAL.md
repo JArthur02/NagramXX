@@ -1,6 +1,8 @@
 # Proposal: Reviving NagramXX on top of Telegram 13.0.3
 
-Status: **decisions recorded, ready for Phase 0** · Analysed: 2026-10-25
+Status: **done.** All phases shipped with release `v13.0.3-1262` on 2026-10-25. This page is kept as a record; for later syncs follow "Syncing upstream" in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Analysed: 2026-10-25
 
 ## 1. Where things stand
 

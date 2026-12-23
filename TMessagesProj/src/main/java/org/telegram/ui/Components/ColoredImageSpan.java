@@ -178,11 +178,11 @@ public class ColoredImageSpan extends ReplacementSpan {
             if (ignorePaintAlpha) {
                 drawable.setAlpha((int) (alpha * 255));
             } else {
-                if (drawableColorIsPaintColor) {
-                    drawable.setAlpha((int) (0xFF * alpha * (paint.getAlpha() / (float) Color.alpha(drawableColor))));
-                } else {
-                    drawable.setAlpha((int) (paint.getAlpha() * alpha));
-                }
+            if (drawableColorIsPaintColor) {
+                drawable.setAlpha((int) (0xFF * alpha * (paint.getAlpha() / (float) Color.alpha(drawableColor))));
+            } else {
+                drawable.setAlpha((int) (paint.getAlpha() * alpha));
+            }
             }
             drawable.draw(canvas);
         }
