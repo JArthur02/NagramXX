@@ -57,10 +57,13 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash .github/scripts/emulator-smoke.sh
+          # One line: the action runs every line in its own shell. Both parts run, either can fail the job.
+          script: bash .github/scripts/emulator-smoke.sh; SMOKE=$?; bash .github/scripts/emulator-offline.sh && exit $SMOKE
       - name: Upload screenshots and logcat
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: emulator-smoke
-          path: smoke/
+          path: |
+            smoke/
+            smoke-offline/
