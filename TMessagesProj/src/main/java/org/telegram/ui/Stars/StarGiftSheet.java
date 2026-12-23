@@ -8012,7 +8012,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         ThemeBind.textColor(phoneView, Theme.key_dialogTextGray3, resourcesProvider);
         phoneView.setSingleLine();
         phoneView.setEllipsize(TextUtils.TruncateAt.END);
-        if (self != null && !TextUtils.isEmpty(self.phone)) {
+        if (self != null && !TextUtils.isEmpty(self.phone) && !NekoConfig.hidePhone.Bool()) {
             phoneView.setText(PhoneFormat.getInstance().format("+" + self.phone));
         } else if (self != null && UserObject.getPublicUsername(self) != null) {
             phoneView.setText("@" + UserObject.getPublicUsername(self));
