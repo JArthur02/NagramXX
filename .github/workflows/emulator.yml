@@ -65,12 +65,13 @@ jobs:
         timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          # Android 14's emulator crashes itself (not the app) as soon as the app draws its list of chats without a GPU.
+          api-level: 31
           arch: x86_64
           target: google_apis
           avd-name: phone
           disable-animations: true
-          # A phone-sized screen instead of 320 x 640. Enlarging that with "wm size" later makes the emulator crash.
+          # A phone-sized screen instead of 320 x 640
           pre-emulator-launch-script: sed -i -E 's/^(hw.lcd.width *= *).*/\1640/; s/^(hw.lcd.height *= *).*/\11280/; s/^(hw.lcd.density *= *).*/\1280/' ~/.android/avd/phone.avd/config.ini
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/emulator-offline.sh
