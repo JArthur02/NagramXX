@@ -1,6 +1,8 @@
 # Proposal: Reviving NagramXX on top of Telegram 13.0.3
 
-Status: **decisions recorded, ready for Phase 0** · Analysed: 2026-10-25
+Status: **done.** All phases shipped with release `v13.0.3-1262` on 2026-10-25. This page is kept as a record; for later syncs follow "Syncing upstream" in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Analysed: 2026-10-25
 
 ## 1. Where things stand
 
@@ -27,7 +29,7 @@ The fork tracks upstream with snapshot commits ("update to X.Y.Z"), not git merg
   - In-app update checks and emoji packs read from channel `2477822904`.
   - The About page links to `risin42/NagramX` and `@NagramX`.
   - CI installs `git+https://github.com/risin42/pyrogram`, an unpinned dependency owned by a third party. That is a supply-chain risk.
-  - `release.yml` triggers on `main`, but this repo's default branch is `dev` and it has no `main` branch.
+  - `release.yml` publishes on every push to `main`, while work happens on the default branch, `dev`.
 
 ## 2. Trial merge results
 

@@ -315,7 +315,7 @@
     <string name="StorageSettings">Armazenamento</string>
     <string name="MainTabsSettingsHeader">Abas principais</string>
     <string name="MainTabsHideTitles">Ocultar títulos</string>
-    <string name="MainTabsHideContacts">Ocultar aba Contatos</string>
+    <string name="MainTabsHideContacts">Ocultar aba Contatos/Notícias</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">Mostrar prévias de mensagens</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">Exibe o conteúdo das notificações mesmo com o bloqueio por senha ativo.</string>
     <string name="StickerSavedHint">Sticker salvo na galeria.</string>

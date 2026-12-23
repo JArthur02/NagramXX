@@ -1,5 +1,6 @@
 import java.nio.file.Paths
 import org.gradle.internal.os.OperatingSystem
+import tw.nekomimi.nekogram.KeepStringsTask
 
 plugins {
     id 'com.android.application'
@@ -15,6 +16,9 @@ plugins {
 idea {
     module {
         excludeDirs += [
+            file('jni/twidget/twidget'),
+            file('jni/twidget/widget-sandbox'),
+            file('jni/twidget/nova-safe'),
             file('jni/td'),
             file('jni/third_party/absl'),
             file('jni/third_party/boringssl'),
@@ -23,8 +27,9 @@ idea {
             file('jni/third_party/libvpx'),
             file('jni/third_party/libyuv'),
             file('jni/third_party/openh264'),
+            file('jni/third_party/libsrtp'),
+            file('jni/third_party/sframe'),
             file('jni/third_party/xiph'),
-            file('jni/third_party/wamr'),
             file('jni/third_party/libprisma'),
             file('jni/third_party/boost-regex'),
             file('jni/tgcalls'),
@@ -38,7 +43,7 @@ idea {
 def buildTimestamp = System.getenv('BUILD_TIMESTAMP') ?: '0'
 def commitId = System.getenv('COMMIT_ID')
 def verName = "${APP_VERSION_NAME}${commitId?.take(7) ? "-${commitId.take(7)}" : ''}"
-def verCode = 1262
+def verCode = 1263
 
 def officialVer = APP_VERSION_NAME
 def officialCode = APP_VERSION_CODE
@@ -84,7 +89,7 @@ if (nativeTarget == 'SKIP') {
         if (
             task.name.toLowerCase().contains('cmake') ||
             task.name.toLowerCase().contains('jni') ||
-            task.name.toLowerCase().contains('test')
+            task.name.startsWith('test') || task.name.contains('Test')
         ) {
             task.enabled = false
         }
@@ -94,6 +99,9 @@ if (nativeTarget == 'SKIP') {
 android {
     defaultConfig.applicationId = APP_PACKAGE
 
+    // IWidgetEngine: the widget engine's isolated process (WidgetEngineService).
+    buildFeatures.aidl = true
+
     androidResources {
         localeFilters += [
                 'en', 'ar', 'de', 'es', 'es-rES', 'fa-rIR', 'in-rID', 'it', 'it-rIT', 'ja-rJP',
@@ -101,8 +109,8 @@ android {
         ]
         // EmojiPack memory-maps assets/emoji.pack, which only works for uncompressed assets.
         noCompress += 'pack'
-        // Strip JLatexMath fonts we don't ship (transitive AAR assets from io.noties.markwon:ext-latex ->
-        // ru.noties:jlatexmath-android under assets/org/scilab/forge/jlatexmath/fonts/).
+        // Strip JLatexMath fonts we don't ship (assets/org/scilab/forge/jlatexmath/fonts/ of
+        // TMessagesProj_Modules/jlatexmath).
         //   keep:  base/, latin/, maths/, euler/  (\mathbb, \mathcal, \mathfrak still work)
         //   drop:  latin/optional/, maths/optional/  (~290 KB; \textbf/\textit/\mathds fall back)
         //          licences/                          (~20 KB; pure license text files)
@@ -153,7 +161,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                targets 'tmessages.49'
+                targets 'tmessages.49', 'twidget'
                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-27', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 System.getenv('PATH').split(File.pathSeparator).any { path ->
                     var file = Paths.get("${path}${File.separator}ccache${if (OperatingSystem.current().windows) ".exe" else ""}").toFile()
@@ -202,7 +210,7 @@ android {
             jniDebuggable = true
             multiDexEnabled = true
             signingConfig = hasReleaseKey ? signingConfigs.release : signingConfigs.debug
-            // Upstream 13.0.3 code reads these; values as upstream's debug/release build types.
+            // Upstream code reads these; values as upstream's debug/release build types.
             buildConfigField 'boolean', 'DEBUG_VERSION', 'true'
             buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'true'
         }
@@ -249,6 +257,12 @@ androidComponents {
                     .replace('-staging', '')
             )
         }
+
+        // The settings look up their labels by name, which the resource shrinker does not see.
+        def keepStrings = tasks.register("generate${variant.name.capitalize()}KeepStrings", KeepStringsTask) {
+            strings.from(fileTree('src/main/res/values') { include 'strings_*.xml' })
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(keepStrings, { it.outputDir })
     }
 }
 
@@ -261,6 +275,7 @@ configurations.configureEach {
 dependencies {
     // official
     implementation 'androidx.core:core-ktx:1.19.0'
+    implementation 'androidx.collection:collection:1.6.0'
     implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
@@ -270,6 +285,7 @@ dependencies {
     implementation 'androidx.interpolator:interpolator:1.0.0'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
     implementation 'androidx.car.app:app:1.7.0'
     implementation 'androidx.car.app:app-projected:1.7.0'
     implementation 'org.nanohttpd:nanohttpd:2.3.1'
@@ -304,13 +320,18 @@ dependencies {
     implementation "io.noties.markwon:ext-tables:4.6.2"
     implementation "io.noties.markwon:html:4.6.2"
     implementation "io.noties.markwon:inline-parser:4.6.2"
-    implementation "io.noties.markwon:ext-latex:4.6.2"
-    // AndroidX Media3 (submodule TMessagesProj_Modules/media, see settings.gradle)
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer-dash')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer-hls')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-session')
+    implementation("io.noties.markwon:ext-latex:4.6.2") {
+        exclude group: 'ru.noties', module: 'jlatexmath-android'
+    }
+    // Built from TMessagesProj_Modules/media (included build, see settings.gradle).
+    def media3Version = '1.11.1'
+    implementation "androidx.media3:media3-exoplayer:$media3Version"
+    implementation "androidx.media3:media3-exoplayer-dash:$media3Version"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3Version"
+    implementation "androidx.media3:media3-decoder-ffmpeg:$media3Version"
+    implementation "androidx.media3:media3-session:$media3Version"
+    implementation project(':TMessagesProj_Modules:jlatexmath')
+    implementation project(':TMessagesProj_Modules:webrtc')
     // payment
     implementation('com.stripe:stripe-android:2.0.2') {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -336,6 +357,8 @@ dependencies {
     implementation 'org.apache.commons:commons-text:1.15.0'
     // translator from nekogram
     implementation 'app.nekogram.translator:translator:1.6.1'
+
+    testImplementation 'junit:junit:4.13.2'
 
     compileOnly fileTree('libs')
 }

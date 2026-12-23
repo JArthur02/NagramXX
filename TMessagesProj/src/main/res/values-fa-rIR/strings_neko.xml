@@ -205,7 +205,7 @@
     <string name="ExportStickers">خروجی گرفتن از استیکرها</string>
     <string name="ImportStickersX">وارد کردن استیکرها از فایل</string>
     <string name="ImportStickersList">وارد کردن استیکرها</string>
-    <string name="StickerSets">بسته‌های استیکر</string>
+    <string name="StickerSetsTitle">بسته‌های استیکر</string>
     <string name="InvalidStickersFile">فایل استیکر نامعتبر: </string>
     <string name="ImportedProxies">پروکسی‌های وارد شده: </string>
     <string name="DeleteAllServer">حذف همه سرورها</string>

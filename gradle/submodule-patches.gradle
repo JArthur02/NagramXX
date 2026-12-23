@@ -1,12 +1,10 @@
 // Applies the fork's changes to git submodules, kept as patch files in this repository:
 //
 //   patches/tgcalls/*.patch -> TMessagesProj/jni/tgcalls
-//   patches/media/*.patch   -> TMessagesProj_Modules/media
 //
-// Applied from settings.gradle while the build is being configured (patches/media may change Media3
-// Gradle scripts, so it has to happen before the Media3 projects are evaluated), and checked again by
-// the :applySubmodulePatches task, which runs before preBuild, i.e. before Java/Kotlin compilation
-// and CMake.
+// Applied from settings.gradle while the build is being configured (a patched submodule may contain Gradle
+// scripts of its own), and checked again by the :applySubmodulePatches task, which runs before preBuild,
+// i.e. before Java/Kotlin compilation and CMake.
 //
 // Patches are applied in file name order with `git apply`, from inside the submodule, so create them
 // with `git -C <submodule> diff > patches/<name>/NNNN-description.patch` against the pinned commit.
@@ -26,7 +24,6 @@ class SubmodulePatcher {
     // patch directory -> submodule, both relative to the root project directory
     static final Map<String, String> TARGETS = [
             'patches/tgcalls': 'TMessagesProj/jni/tgcalls',
-            'patches/media'  : 'TMessagesProj_Modules/media',
     ]
 
     private static final String STAMP_DIR = 'nagram-applied-patches'
@@ -176,7 +173,7 @@ providers.of(SubmodulePatchesSource) { spec ->
 gradle.rootProject { project ->
     project.tasks.register('applySubmodulePatches', ApplySubmodulePatchesTask) { task ->
         task.group = 'build setup'
-        task.description = 'Applies patches/<name>/*.patch to the tgcalls and Media3 submodules.'
+        task.description = 'Applies patches/<name>/*.patch to the matching git submodules.'
         task.rootDir.set(submodulePatchesRoot)
     }
 }

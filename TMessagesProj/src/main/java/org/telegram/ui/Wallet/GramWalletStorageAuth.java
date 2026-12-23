@@ -142,7 +142,7 @@ public final class GramWalletStorageAuth {
         // NagramXX: android.hardware.fingerprint is gone from compileSdk 37, so on Android 8.1-10
         // the wallet unlock uses the device credential prompt instead of a fingerprint dialog.
         private void fingerprints() {
-            credentials();
+                credentials();
         }
 
         private boolean waiting() { return !expired && latch.getCount() != 0; }

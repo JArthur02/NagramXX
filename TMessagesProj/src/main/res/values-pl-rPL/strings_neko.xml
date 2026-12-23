@@ -205,7 +205,7 @@
     <string name="ExportStickers">Eksportuj naklejki</string>
     <string name="ImportStickersX">Importuj naklejki z pliku</string>
     <string name="ImportStickersList">Importuj naklejki</string>
-    <string name="StickerSets">Zestawy naklejek</string>
+    <string name="StickerSetsTitle">Zestawy naklejek</string>
     <string name="InvalidStickersFile">Nieprawidłowy plik naklejek:</string>
     <string name="ImportedProxies">Zaimportowane serwery proxy:</string>
     <string name="DeleteAllServer">Usuń wszystkie serwery</string>

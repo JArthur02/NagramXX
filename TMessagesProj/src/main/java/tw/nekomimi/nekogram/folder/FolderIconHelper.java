@@ -11,7 +11,6 @@ import org.telegram.ui.Components.FilterTabsView;
 
 import java.util.LinkedHashMap;
 
-import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.NekoXConfig;
 
 public class FolderIconHelper {
@@ -114,31 +113,31 @@ public class FolderIconHelper {
         return dp(28);
     }
 
-    public static int getPadding() {
-        if (NekoConfig.tabsTitleType.Int() == NekoXConfig.TITLE_TYPE_MIX) {
+    public static int getPadding(int titleType) {
+        if (titleType == NekoXConfig.TITLE_TYPE_MIX) {
             return dp(3);
         }
         return 0;
     }
 
-    public static float getTabInternalPadding() {
+    public static float getTabInternalPadding(int titleType) {
         float padding = FilterTabsView.TAB_INTERNAL_PADDING;
-        if (NekoConfig.tabsTitleType.Int() != NekoXConfig.TITLE_TYPE_ICON) {
+        if (titleType != NekoXConfig.TITLE_TYPE_ICON) {
             return padding;
         }
         return padding/2;
     }
 
-    public static int getTotalIconWidth() {
+    public static int getTotalIconWidth(int titleType) {
         int result = 0;
-        if (NekoConfig.tabsTitleType.Int() != NekoXConfig.TITLE_TYPE_TEXT) {
-            result = getIconWidth() + getPadding();
+        if (titleType != NekoXConfig.TITLE_TYPE_TEXT) {
+            result = getIconWidth() + getPadding(titleType);
         }
         return result;
     }
 
-    public static float getTabPadding() {
-        if (NekoConfig.tabsTitleType.Int() != NekoXConfig.TITLE_TYPE_ICON) {
+    public static float getTabPadding(int titleType) {
+        if (titleType != NekoXConfig.TITLE_TYPE_ICON) {
             return FilterTabsView.TAB_PADDING_WIDTH;
         }
         return 16;

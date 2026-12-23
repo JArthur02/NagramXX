@@ -205,7 +205,7 @@
     <string name="ExportStickers">Exportar Stickers</string>
     <string name="ImportStickersX">Importar stickers desde archivo</string>
     <string name="ImportStickersList">Importar stickers</string>
-    <string name="StickerSets">Pack de Stickers</string>
+    <string name="StickerSetsTitle">Pack de Stickers</string>
     <string name="InvalidStickersFile">Archivo de stickers inválido: </string>
     <string name="ImportedProxies">Servidores proxy importados </string>
     <string name="DeleteAllServer">Eliminar todos los servidores</string>

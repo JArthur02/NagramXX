@@ -207,7 +207,7 @@
     <string name="ExportStickers">Ekspor Stiker</string>
     <string name="ImportStickersX">Impor stiker dari berkas</string>
     <string name="ImportStickersList">Impor stiker</string>
-    <string name="StickerSets">Kumpulan Stiker</string>
+    <string name="StickerSetsTitle">Kumpulan Stiker</string>
     <string name="InvalidStickersFile">Berkas stiker tidak sah: </string>
     <string name="ImportedProxies">Server proksi yang diimpor: </string>
     <string name="DeleteAllServer">Hapus semua server</string>

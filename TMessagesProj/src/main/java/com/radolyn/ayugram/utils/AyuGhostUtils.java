@@ -12,6 +12,7 @@ import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tgnet.tl.TL_feed;
 import org.telegram.tgnet.tl.TL_stories;
 
 import tw.nekomimi.nekogram.NekoConfig;
@@ -165,6 +166,13 @@ public class AyuGhostUtils {
                 return InterceptResult.Blocked(onCompleteOrig);
             }
         }
+        // Not under AyuState's one-time permission, which a report would use up before the read it is meant for.
+        // The answer has to be "true", as FeedReports sends its events again otherwise.
+        if (!NekoConfig.sendReadMessagePackets.Bool() && isViewReportRequest(object) && !readExcluded) {
+            FileLog.d("GhostMode: Blocking view report request and sending fake response.");
+            sendFakeResponse(new TLRPC.TL_boolTrue(), onCompleteOrig);
+            return InterceptResult.Blocked(onCompleteOrig);
+        }
         if (!NekoConfig.sendReadStoriesPackets.Bool() && isReadStoriesRequest(object)) {
             if (!readExcluded) {
                 FileLog.d("GhostMode: Blocking story read request.");
@@ -252,6 +260,8 @@ public class AyuGhostUtils {
             return getDialogId(obj.channel);
         } else if (object instanceof TLRPC.TL_messages_getMessagesViews obj) {
             return getDialogId(obj.peer);
+        } else if (object instanceof TLRPC.TL_messages_reportReadMetrics obj) {
+            return getDialogId(obj.peer);
         }
         return null;
     }
@@ -260,6 +270,10 @@ public class AyuGhostUtils {
         var fakeRes = new TLRPC.TL_messages_affectedMessages();
         fakeRes.pts = -1;
         fakeRes.pts_count = 0;
+        sendFakeResponse(fakeRes, onCompleteOrig);
+    }
+
+    private static void sendFakeResponse(TLObject fakeRes, RequestDelegate onCompleteOrig) {
         Utilities.stageQueue.postRunnable(() -> {
             try {
                 if (onCompleteOrig != null) {
@@ -290,6 +304,13 @@ public class AyuGhostUtils {
                 object instanceof TLRPC.TL_channels_readMessageContents ||
                 object instanceof TLRPC.TL_channels_readHistory ||
                 object instanceof TLRPC.TL_messages_getMessagesViews obj && obj.increment;
+    }
+
+    /** The News tab's read position, how long each channel post was on screen, and what was opened from it. */
+    private static boolean isViewReportRequest(TLObject object) {
+        return object instanceof TL_feed.TL_feed_readFeed ||
+                object instanceof TLRPC.TL_messages_reportReadMetrics ||
+                object instanceof TLRPC.TL_messages_reportFeedEvents;
     }
 
     private static boolean isReadStoriesRequest(TLObject object) {

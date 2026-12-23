@@ -20,16 +20,12 @@ APKs published here use the following Android signing certificate:
 
 ## Compilation Guide
 
-1. Clone the repository with its submodules:
+1. Clone the repository, then its submodules (without `--recursive`; the nested ones are not needed for the app):
 
     ```bash
-    git clone --recursive --shallow-submodules https://github.com/JArthur02/NagramXX.git NagramXX
-    ```
-
-    If you already cloned the repository without submodules, run:
-
-    ```bash
-    git submodule update --init --recursive --depth=1
+    git clone https://github.com/JArthur02/NagramXX.git NagramXX
+    cd NagramXX
+    git submodule update --init --depth=1
     ```
 
 2. Obtain API credentials (`TELEGRAM_APP_ID` and `TELEGRAM_APP_HASH`) from [Telegram Developer Portal](https://my.telegram.org/auth). Create `local.properties` in the project root with:
@@ -54,7 +50,7 @@ APKs published here use the following Android signing certificate:
     - Set your Google Maps API key in the `com.google.android.maps.v2.API_KEY` meta-data entry in `TMessagesProj/src/main/AndroidManifest.xml`.
     - Set `BaseRemoteHelper.CHANNEL_METADATA_ID` in `TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/remote/BaseRemoteHelper.java` to your metadata channel's numeric ID, without the `-100` prefix.
 
-6. Open the project in Android Studio to start building.
+6. Open the project in Android Studio to start building. It needs two NDK versions, `27.2.12479018` for the app and `28.2.13676358` for Media3.
 
 ## GitHub Actions Build
 

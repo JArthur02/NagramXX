@@ -206,7 +206,7 @@
     <string name="ExportStickers">匯出貼圖包</string>
     <string name="ImportStickersX">從檔案匯入貼圖包</string>
     <string name="ImportStickersList">匯入貼圖包</string>
-    <string name="StickerSets">貼圖包</string>
+    <string name="StickerSetsTitle">貼圖包</string>
     <string name="InvalidStickersFile">無效的貼圖包檔案: </string>
     <string name="ImportedProxies">已匯入的代理伺服器: </string>
     <string name="DeleteAllServer">刪除所有伺服器</string>

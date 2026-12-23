@@ -49,20 +49,6 @@ subprojects {
         }
     }
 
-    // AndroidX Media3 modules (TMessagesProj_Modules/media): we only consume their release code, so skip
-    // their unit and instrumentation test variants (their test-only dependency modules are not configured,
-    // see settings.gradle).
-    if (project.path.startsWith(':TMessagesProj_Modules:')) {
-        plugins.withId('com.android.library') {
-            androidComponents {
-                beforeVariants(selector().all()) { variantBuilder ->
-                    variantBuilder.hostTests.values().each { it.enable = false }
-                    variantBuilder.deviceTests.values().each { it.enable = false }
-                }
-            }
-        }
-    }
-
     // Submodule patches (patches/<name>/*.patch, see gradle/submodule-patches.gradle) are applied while the
     // build is configured; check them again before anything is compiled or CMake runs.
     tasks.configureEach { task ->

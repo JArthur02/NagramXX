@@ -390,7 +390,7 @@ public class BackupImageView extends View {
     }
 
     ValueAnimator roundRadiusAnimator;
-
+    
     public void animateToRoundRadius(int animateToRad) {
         if (getRoundRadius()[0] != animateToRad) {
             if (roundRadiusAnimator != null) {

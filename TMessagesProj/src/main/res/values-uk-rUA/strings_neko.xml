@@ -205,7 +205,7 @@
     <string name="ExportStickers">Експорт наліпок</string>
     <string name="ImportStickersX">Імпорт наліпок з файлу</string>
     <string name="ImportStickersList">Імпорт наліпок</string>
-    <string name="StickerSets">Набори наліпок</string>
+    <string name="StickerSetsTitle">Набори наліпок</string>
     <string name="InvalidStickersFile">Недійсний файл наліпок:</string>
     <string name="ImportedProxies">Імпортовані проксі-сервери:</string>
     <string name="DeleteAllServer">Видалити усі сервери</string>

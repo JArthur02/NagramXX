@@ -35,27 +35,8 @@ public final class MainTabsHelper {
         return NaConfig.INSTANCE.getMainTabsHideContacts().Bool();
     }
 
-    public static int getChatsPosition() {
-        return 0;
-    }
-
-    public static int getContactsPosition() {
-        return 1;
-    }
-
-    public static int getCallsOrSettingsPosition() {
-        return isContactsTabHidden() ? 1 : 2;
-    }
-
-    public static int getProfilePosition() {
-        return isContactsTabHidden() ? 2 : 3;
-    }
-
-    public static int getFragmentsCount() {
-        return isContactsTabHidden() ? 3 : MainTabsActivity.TABS_COUNT;
-    }
-
     public static int getTabsViewWidth() {
-        return TAB_WIDTH * getFragmentsCount() + (getMainTabsMargin() + TAB_PADDING) * 2;
+        final int tabsCount = isContactsTabHidden() ? MainTabsActivity.TABS_COUNT - 1 : MainTabsActivity.TABS_COUNT;
+        return TAB_WIDTH * tabsCount + (getMainTabsMargin() + TAB_PADDING) * 2;
     }
 }

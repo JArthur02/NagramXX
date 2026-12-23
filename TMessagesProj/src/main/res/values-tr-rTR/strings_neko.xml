@@ -205,7 +205,7 @@
     <string name="ExportStickers">Çıkartmaları Dışa Aktar</string>
     <string name="ImportStickersX">Dosyadan çıkartmaları içe aktar</string>
     <string name="ImportStickersList">Çıkartmaları içe aktar</string>
-    <string name="StickerSets">Çıkartma Setleri</string>
+    <string name="StickerSetsTitle">Çıkartma Setleri</string>
     <string name="InvalidStickersFile">Geçersiz çıkartma dosyası: </string>
     <string name="ImportedProxies">İçe aktarılan proxy sunucuları: </string>
     <string name="DeleteAllServer">Tüm sunucuları sil</string>

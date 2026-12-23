@@ -78,7 +78,7 @@ public class NotificationsService extends Service {
             Intent intent = new Intent("org.telegram.start");
             intent.setPackage(getPackageName());
             try {
-                sendBroadcast(intent);
+            sendBroadcast(intent);
             } catch (Exception ex) {
                 // 辣鷄miui 就你事最多.jpg
             }
