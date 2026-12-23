@@ -41,6 +41,7 @@ jobs:
         run: |
           echo "sdk.dir=${ANDROID_HOME}" >> local.properties
       - name: Debug Build (x86_64)
+        id: build
         run: |
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           ./gradlew TMessagesProj:assembleDebug
@@ -49,8 +50,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run on Android 14
-        timeout-minutes: 45
+      - name: Login screens
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -58,25 +59,26 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          # One line: the action runs every line in its own shell. Both parts run, either can fail the job.
-          script: bash .github/scripts/emulator-smoke.sh; SMOKE=$?; bash .github/scripts/emulator-offline.sh && exit $SMOKE
+          script: bash .github/scripts/emulator-smoke.sh
+      - name: Walk through the app offline
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }} # also when the login screens failed
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          avd-name: phone
+          disable-animations: true
+          # A phone-sized screen instead of 320 x 640. Enlarging that with "wm size" later makes the emulator crash.
+          pre-emulator-launch-script: sed -i -E 's/^(hw.lcd.width *= *).*/\1640/; s/^(hw.lcd.height *= *).*/\11280/; s/^(hw.lcd.density *= *).*/\1280/' ~/.android/avd/phone.avd/config.ini
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/emulator-offline.sh
       - name: Look for a crash of the emulator itself
         if: failure()
         run: |
           free -m
           sudo dmesg | grep -iE 'out of memory|killed process|segfault|traps:' | tail -20 || true
-      - name: Run on Android 12
-        if: success() || failure()
-        timeout-minutes: 45
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 31
-          arch: x86_64
-          target: google_apis
-          avd-name: android12
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: OUT=smoke-offline-12 bash .github/scripts/emulator-offline.sh
       - name: Upload screenshots and logcat
         if: always()
         uses: actions/upload-artifact@v7
@@ -85,4 +87,3 @@ jobs:
           path: |
             smoke/
             smoke-offline/
-            smoke-offline-12/

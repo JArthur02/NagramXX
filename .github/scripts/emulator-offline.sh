@@ -11,7 +11,8 @@
 # Fails if the app crashes, freezes or does not start, if a screen does not open or lacks
 # something it should show, or if a label of Nagram's settings has no text. Screenshots and
 # logcat go to $OUT.
-# Run it after emulator-smoke.sh: it reinstalls the app and switches the network off.
+# It reinstalls the app and switches the network off. The emulator needs a phone-sized screen
+# of about 360 x 720 dp (see emulator.yml), or menus have to scroll.
 set -u
 PKG=nu.gpu.nagram
 OUT=${OUT:-smoke-offline}
@@ -31,17 +32,15 @@ pause() { sleep $(($1 * SLOW)); }
 pid() { adb shell pidof "$PKG" | tr -d '\r'; }
 shot() { STEP=$((STEP + 1)); adb exec-out screencap -p > "$OUT/$(printf '%02d' $STEP)-$1.png"; }
 
-# A phone-sized screen of 360 x 720 dp, whatever the emulator has. Its default is so small that menus have to scroll.
-W=640; H=1280
+SCREEN=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
+W=${SCREEN%x*}; H=${SCREEN#*x}
 finish() {
   kill "$LOGCAT" 2>/dev/null
-  adb shell "wm size reset; wm density reset"
   adb shell svc wifi enable 2>/dev/null
   adb shell cmd connectivity airplane-mode disable 2>/dev/null
 }
 command adb logcat -b all > "$OUT/logcat.txt" 2>/dev/null & LOGCAT=$! # kept up to the last line if the emulator crashes
 trap finish EXIT
-adb shell "wm size ${W}x$H; wm density 284"
 
 # Takes a screenshot of what the previous step opened and checks that the same process is
 # still alive and that no exception or freeze was logged since the last check.
