@@ -10,7 +10,10 @@
 ## Syncing upstream
 
 This fork tracks [DrKLO/Telegram](https://github.com/DrKLO/Telegram). Upstream marks each release with a commit
-titled `update to X.Y.Z (build)`. The *Upstream check* workflow opens an issue when a newer one appears.
+titled `update to X.Y.Z (build)`. The *Upstream check* workflow looks for a newer one every Monday. It opens an
+issue if Issues are enabled on this repository; GitHub disables them on forks by default, so otherwise the run fails
+with a message naming the new version, and GitHub e-mails the owner about it. GitHub also switches scheduled workflows
+off after 60 days without any activity in the repository; turn it back on from the Actions tab.
 
 The fork does not share git history with upstream. Each sync is a three-way merge whose base is the upstream
 commit of the version the fork is currently on, recorded below. Update the table after every sync.

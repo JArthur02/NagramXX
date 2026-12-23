@@ -27,7 +27,7 @@ The fork tracks upstream with snapshot commits ("update to X.Y.Z"), not git merg
   - In-app update checks and emoji packs read from channel `2477822904`.
   - The About page links to `risin42/NagramX` and `@NagramX`.
   - CI installs `git+https://github.com/risin42/pyrogram`, an unpinned dependency owned by a third party. That is a supply-chain risk.
-  - `release.yml` triggers on `main`, but this repo's default branch is `dev` and it has no `main` branch.
+  - `release.yml` publishes on every push to `main`, while work happens on the default branch, `dev`.
 
 ## 2. Trial merge results
 
