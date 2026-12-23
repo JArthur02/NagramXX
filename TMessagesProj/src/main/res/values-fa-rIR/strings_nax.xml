@@ -316,7 +316,7 @@
     <string name="StorageSettings">فضای ذخیره‌‌سازی</string>
     <string name="MainTabsSettingsHeader">تب‌های اصلی</string>
     <string name="MainTabsHideTitles">پنهان کردن عنوان‌ها</string>
-    <string name="MainTabsHideContacts">تب مخاطبین را مخفی کنید</string>
+    <string name="MainTabsHideContacts">تب مخاطبین/اخبار را مخفی کنید</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">نمایش پیش‌نمایش پیام‌ها</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">حتی زمانی که قفل رمز عبور فعال است، محتوای اعلان را نمایش می‌دهد.</string>
     <string name="StickerSavedHint">استیکر در گالری ذخیره شد.</string>

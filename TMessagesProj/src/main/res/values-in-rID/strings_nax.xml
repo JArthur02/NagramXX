@@ -316,7 +316,7 @@
     <string name="StorageSettings">Penyimpanan</string>
     <string name="MainTabsSettingsHeader">Tab Utama</string>
     <string name="MainTabsHideTitles">Sembunyikan Judul</string>
-    <string name="MainTabsHideContacts">Sembunyikan Tab Kontak</string>
+    <string name="MainTabsHideContacts">Sembunyikan Tab Kontak/Berita</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">Tampilkan Pratinjau Pesan</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">Menampilkan isi pemberitahuan meskipun kunci sandi aktif.</string>
     <string name="StickerSavedHint">Stiker disimpan ke galeri.</string>
