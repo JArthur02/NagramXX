@@ -1280,9 +1280,8 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
 
                                 @Override
                                 public void onFinish() {
-                                    if (!TextUtils.isEmpty(sb[0])) {
-                                        textCell.setTextAndValue("JSON", sb[0], divider);
-                                    }
+                                    // onTick() is never called if the main thread was busy for longer than the timer runs
+                                    textCell.setTextAndValue("JSON", TextUtils.isEmpty(sb[0]) ? jsonString : sb[0], divider);
                                 }
                             }.start();
                         } catch (Exception e) {
