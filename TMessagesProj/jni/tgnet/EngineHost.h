@@ -131,6 +131,8 @@ struct EngineState {
     std::vector<uint64_t> retryingChained;
     // session handle -> proxy check
     std::map<uint64_t, EngineProxyCheck> proxyChecks;
+    // Nagram: pings of datacenters whose permanent key is still being made (engineCheckProxy)
+    std::vector<EngineProxyCheck> datacenterPings;
     // CDN datacenter id -> its RSA key (help.getCdnConfig), for its permanent key's exchange
     std::map<int32_t, std::string> cdnKeys;
     bool loadingCdnKeys = false;

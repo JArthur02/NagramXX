@@ -900,7 +900,18 @@ static const int64_t ENGINE_PROXY_CHECK_TIMEOUT = 10000;
 
 void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     std::unique_ptr<ProxyCheckInfo> info(proxyCheckInfo);
-    Datacenter *datacenter = getDatacenterWithId(DEFAULT_DATACENTER_ID);
+    // Nagram: "ping.neko" is not a proxy, its port is the id of a datacenter to ping (DatacenterActivity).
+    bool datacenterPing = info->address == "ping.neko";
+    Datacenter *datacenter = getDatacenterWithId(datacenterPing ? info->port : DEFAULT_DATACENTER_ID);
+    if (datacenterPing && datacenter != nullptr && !datacenter->hasPermanentAuthKey()) {
+        // Sent when the key is there (AuthKeyCreated), given up with engineCheckProxyTimeouts.
+        engineMakeAuthKey(datacenter);
+        EngineProxyCheck ping;
+        ping.info = std::move(info);
+        ping.startTime = getCurrentTimeMonotonicMillis();
+        engine->datacenterPings.push_back(std::move(ping));
+        return;
+    }
     if (datacenter == nullptr || !datacenter->hasPermanentAuthKey()) {
         info->onRequestTime(-1);
         return;
@@ -919,9 +930,18 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     setup.framing = MTFramingAbridged;
     setup.addresses = storage.addresses.data();
     setup.address_count = storage.addresses.size();
-    engineFillProxy(setup.proxy, info->address, info->port, info->username, info->password, info->secret, storage);
+    if (datacenterPing) {
+        engineFillProxy(setup.proxy, proxyAddress, proxyPort, proxyUser, proxyPassword, proxySecret, storage);
+    } else {
+        engineFillProxy(setup.proxy, info->address, info->port, info->username, info->password, info->secret, storage);
+    }
     ByteArray *authKey = datacenter->authKeyPerm;
-    setup.auth_key = MTBytes{authKey->bytes, authKey->length};
+    // A key made a moment ago goes in after the session is made, as in the account's own sessions (see above).
+    auto madeAt = engine->permanentKeysMadeAt.find(datacenterId);
+    bool youngKey = datacenterPing && madeAt != engine->permanentKeysMadeAt.end() && getCurrentTimeMonotonicMillis() - madeAt->second < 60000;
+    if (!youngKey) {
+        setup.auth_key = MTBytes{authKey->bytes, authKey->length};
+    }
     storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
@@ -937,6 +957,9 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     if (handle == 0) {
         info->onRequestTime(-1);
         return;
+    }
+    if (youngKey) {
+        mt_session_set_auth_key(host->engine(), handle, MTBytes{authKey->bytes, authKey->length}, nullptr, 0, 0, MTString{nullptr, 0});
     }
     TL_help_getConfig request;
     NativeByteBuffer *buffer = BuffersStorage::getInstance().getFreeBuffer(request.getObjectSize());
@@ -965,6 +988,14 @@ void ConnectionsManager::engineCheckProxyTimeouts() {
         iter->second.info->onRequestTime(-1);
         EngineHost::getInstance()->destroySession(iter->first);
         iter = engine->proxyChecks.erase(iter);
+    }
+    for (auto iter = engine->datacenterPings.begin(); iter != engine->datacenterPings.end();) {
+        if (now - iter->startTime < ENGINE_PROXY_CHECK_TIMEOUT) {
+            iter++;
+            continue;
+        }
+        iter->info->onRequestTime(-1);
+        iter = engine->datacenterPings.erase(iter);
     }
 }
 
@@ -1428,6 +1459,15 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
             saveConfig();
             if (LOGS_ENABLED) DEBUG_D("account%d: engine made the permanent key 0x%" PRIx64 " of dc%u", instanceNum, datacenter->authKeyPermId, datacenterId);
             processRequestQueue(AllConnectionTypes, datacenterId);
+            std::vector<EngineProxyCheck> pings;
+            pings.swap(engine->datacenterPings);
+            for (auto &ping : pings) {
+                if (ping.info->port == datacenterId) {
+                    engineCheckProxy(ping.info.release());
+                } else {
+                    engine->datacenterPings.push_back(std::move(ping));
+                }
+            }
             break;
         }
         case MTEventKindAddressResult: {
