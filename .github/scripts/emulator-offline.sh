@@ -24,6 +24,8 @@ STEP=0
 FAILED=0
 mkdir -p "$OUT"
 
+# No call may wait forever; adb logcat, for one, does when the emulator is gone.
+adb() { timeout --foreground $((120 * SLOW)) adb "$@"; }
 report() { echo "| $1 | $2 |" >> "$SUMMARY"; [ "$SUMMARY" = /dev/stdout ] || echo "$1: $2"; }
 pause() { sleep $(($1 * SLOW)); }
 pid() { adb shell pidof "$PKG" | tr -d '\r'; }
@@ -32,10 +34,12 @@ shot() { STEP=$((STEP + 1)); adb exec-out screencap -p > "$OUT/$(printf '%02d' $
 # A phone-sized screen of 360 x 720 dp, whatever the emulator has. Its default is so small that menus have to scroll.
 W=640; H=1280
 finish() {
+  kill "$LOGCAT" 2>/dev/null
   adb shell "wm size reset; wm density reset"
   adb shell svc wifi enable 2>/dev/null
   adb shell cmd connectivity airplane-mode disable 2>/dev/null
 }
+command adb logcat -b all > "$OUT/logcat.txt" 2>/dev/null & LOGCAT=$! # kept up to the last line if the emulator crashes
 trap finish EXIT
 adb shell "wm size ${W}x$H; wm density 284"
 
@@ -44,12 +48,15 @@ adb shell "wm size ${W}x$H; wm density 284"
 PID=""
 CRASH="Process: $PKG|>>> $PKG" # Java and native crashes of the app, not of other apps
 check() {
+  if [ "$(adb get-state 2>/dev/null)" != device ]; then
+    report "$1" "**the emulator is gone**"
+    exit 1
+  fi
   shot "$1"
   local now log
   now=$(pid)
   log=$(adb logcat -d -b main,system,crash 2>/dev/null)
   adb logcat -b all -c 2>/dev/null
-  echo "$log" >> "$OUT/logcat.txt"
   if echo "$log" | grep -qE "$CRASH"; then
     report "$1" "**crash**"
     echo "$log" | grep -E -A25 "$CRASH" | head -60
